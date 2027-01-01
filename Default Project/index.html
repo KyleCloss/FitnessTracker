@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Track gym workouts, daily steps, and BJJ sessions across the full year.">
+  <meta name="theme-color" content="#0b1018">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>YearPulse — Full-Year Training Tracker</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M3 19h5l3-9 4 15 4-11 3 5h7" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <div>
+          <div class="brand-name">YearPulse</div>
+          <div class="brand-sub">Your year in motion</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <div class="year-nav" aria-label="Select year">
+          <button id="year-prev" class="icon-btn" type="button" aria-label="Previous year">&#8249;</button>
+          <span id="year-label" class="year-label">2027</span>
+          <button id="year-next" class="icon-btn" type="button" aria-label="Next year">&#8250;</button>
+        </div>
+        <button id="btn-today" class="btn btn-ghost" type="button">Today</button>
+        <button id="btn-install" class="btn btn-sm btn-primary hidden" type="button">Install app</button>
+        <button id="btn-theme" class="icon-btn" type="button" aria-label="Toggle light or dark theme" title="Toggle theme">&#9789;</button>
+      </div>
+    </header>
+
+    <div id="demo-banner" class="banner hidden">
+      <span><strong>Sample data</strong> is loaded so you can explore the year-end view. It stays in this browser only.</span>
+      <button id="btn-start-fresh" class="btn btn-sm btn-primary" type="button">Start fresh</button>
+    </div>
+
+    <div id="backup-banner" class="banner banner-warn hidden">
+      <span><strong>Back up your year.</strong> Your entries are saved only in this browser — download a copy so they can't be lost.</span>
+      <div class="banner-actions">
+        <button id="btn-backup-now" class="btn btn-sm btn-primary" type="button">Download backup</button>
+        <button id="btn-backup-later" class="btn btn-sm btn-ghost" type="button">Remind me later</button>
+      </div>
+    </div>
+
+    <div class="section-head">
+      <div>
+        <h1><span id="overview-year">2027</span> at a glance</h1>
+        <p class="muted">Gym, steps, and BJJ — all your training in one place.</p>
+      </div>
+    </div>
+
+    <div class="quick-bar">
+      <div class="quick-info">
+        <div class="quick-date" id="quick-date">Today</div>
+        <div class="muted" id="quick-suggestion"></div>
+      </div>
+      <div class="quick-actions">
+        <button id="btn-quick-fill" class="btn btn-sm btn-primary" type="button">Quick fill today</button>
+        <button id="btn-quick-bjj" class="btn btn-sm btn-ghost" type="button">+1 BJJ today</button>
+        <button id="btn-quick-yesterday" class="btn btn-sm btn-ghost" type="button">Yesterday</button>
+      </div>
+    </div>
+
+    <div id="kpis" class="kpi-grid"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2>Year activity map</h2>
+          <p class="muted" id="heatmap-caption">Daily steps for the year</p>
+        </div>
+        <div class="head-right">
+          <label class="field-inline" for="heatmap-metric">Show
+            <select id="heatmap-metric" class="select">
+              <option value="steps">Steps</option>
+              <option value="gym">Gym</option>
+              <option value="cardio">Cardio</option>
+              <option value="bjj">BJJ</option>
+            </select>
+          </label>
+          <div class="legend"><span>Less</span><span class="legend-scale" id="legend-scale"></span><span>More</span></div>
+        </div>
+      </div>
+      <div class="heatmap-scroll">
+        <div id="heatmap" class="heatmap" role="group" aria-label="Yearly activity heatmap"></div>
+      </div>
+      <p class="card-foot muted">Click any day to load it into the form below.</p>
+    </div>
+
+    <div class="grid grid-half">
+      <div class="card">
+        <div class="card-head"><div><h2 id="form-heading">Log a day</h2><p class="muted">One entry per day — leave anything blank</p></div></div>
+        <form id="day-form" class="form-grid">
+          <label class="field"><span>Date</span><input type="date" id="f-date" required></label>
+          <label class="field"><span>Steps</span><input type="number" id="f-steps" min="0" max="200000" step="1" placeholder="8000"></label>
+          <label class="field"><span>Gym workout</span>
+            <select id="f-program" class="select">
+              <option value="">None</option>
+              <option>Push A</option><option>Legs</option><option>Pull</option>
+              <option>Rest</option><option>Push B</option><option>Pull/Hams</option>
+            </select>
+          </label>
+          <label class="field"><span>Gym duration (min)</span><input type="number" id="f-gym" min="0" max="600" step="1" placeholder="45"></label>
+          <label class="field"><span>Cardio <em class="optional">(e.g. Running)</em></span><input type="text" id="f-cardio" list="cardio-options" placeholder="Running, Cycling..." maxlength="60"></label>
+          <label class="field"><span>Cardio duration (min)</span><input type="number" id="f-cardio-min" min="0" max="600" step="1" placeholder="30"></label>
+          <datalist id="cardio-options">
+            <option value="Walking"></option><option value="Running"></option><option value="Cycling"></option>
+            <option value="Swimming"></option><option value="Rowing"></option><option value="Stairmaster"></option>
+            <option value="Elliptical"></option><option value="Jump Rope"></option>
+          </datalist>
+          <label class="field"><span>BJJ sessions</span><input type="number" id="f-bjj" min="0" max="10" step="1" placeholder="0"></label>
+          <div class="span-2 rotation-hint" id="rotation-hint"></div>
+          <div class="span-2 form-actions">
+            <button class="btn btn-primary" type="submit">Save day</button>
+            <button id="btn-delete" class="btn btn-danger-ghost hidden" type="button">Delete entry</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-head"><div><h2>Year-end breakdown</h2><p class="muted">Totals for <span id="breakdown-year">2027</span></p></div></div>
+        <div id="breakdown" class="breakdown"></div>
+      </div>
+    </div>
+
+    <div class="grid grid-half">
+      <div class="card">
+        <div class="card-head"><div><h2>Monthly totals</h2><p class="muted">Click a month to edit a day from it</p></div></div>
+        <div class="table-scroll">
+          <table class="data-table" id="monthly-table">
+            <thead><tr><th>Month</th><th>Steps</th><th>Gym</th><th>Cardio</th><th>BJJ</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div><h2>Daily entries</h2><p class="muted">Last 30 logged days — click a row to edit</p></div>
+          <div class="data-actions-inline">
+            <button id="btn-export" class="btn btn-sm btn-ghost" type="button">Export JSON</button>
+            <button id="btn-export-csv" class="btn btn-sm btn-ghost" type="button">Export CSV</button>
+            <button id="btn-import" class="btn btn-sm btn-ghost" type="button">Import backup</button>
+            <input type="file" id="file-import" accept=".json,.csv,application/json,text/csv" hidden>
+            <button id="btn-clear" class="btn btn-sm btn-danger-ghost" type="button">Clear all</button>
+          </div>
+        </div>
+        <div class="table-scroll">
+          <table class="data-table" id="entries-table">
+            <thead><tr><th>Date</th><th>Steps</th><th>Gym</th><th>Gym min</th><th>Cardio</th><th>Cardio min</th><th>BJJ</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="entries-empty" class="empty hidden">No entries yet — pick a date above and log your first day.</div>
+        <p class="muted small-note">Stored on this device. Export a JSON or CSV backup regularly — clearing app or browser data cannot be undone.</p>
+      </div>
+    </div>
+
+    <footer class="footer"><span>YearPulse &middot; Saved locally on this device</span><span id="footer-stats"></span></footer>
+  </div>
+
+  <div id="import-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="import-title">
+    <div class="modal">
+      <h2 id="import-title">Import backup</h2>
+      <p id="import-message" class="muted"></p>
+      <div class="modal-actions">
+        <button id="btn-import-merge" class="btn btn-primary" type="button">Merge</button>
+        <button id="btn-import-replace" class="btn btn-danger-ghost" type="button">Replace all</button>
+        <button id="btn-import-cancel" class="btn btn-ghost" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="confirm-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal">
+      <h2 id="confirm-title">Are you sure?</h2>
+      <p id="confirm-message" class="muted"></p>
+      <div class="modal-actions">
+        <button id="btn-confirm-ok" class="btn btn-primary" type="button">Confirm</button>
+        <button id="btn-confirm-cancel" class="btn btn-ghost" type="button">Cancel</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="tooltip" class="tooltip hidden" role="tooltip">
+    <span id="tooltip-text"></span>
+    <button id="tooltip-action" class="tooltip-action hidden" type="button">Edit day</button>
+  </div>
+  <div id="toast" class="toast hidden" role="status" aria-live="polite">
+    <span id="toast-msg"></span>
+    <button id="btn-undo" class="toast-undo hidden" type="button">Undo</button>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
